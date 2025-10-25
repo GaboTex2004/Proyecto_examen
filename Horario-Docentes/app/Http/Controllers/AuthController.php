@@ -71,12 +71,20 @@ class AuthController extends Controller
                 'accion' => 'LOGIN',
                 'descripcion' => 'Inicio de sesión exitoso.',
             ]);
-
-            return redirect()->intended('/dashboard');
-        }
+        // Inicia sesión manualmente
+        Auth::login($usuario);
+            // Si es administrador
+        if ($usuario->rol_id == 1) {
+                return redirect()->route('admin.dashboard');
+            } elseif (is_null($usuario->rol_id)) {
+                return redirect()->route('usuario.sindefinir');
+            } else {
+                return redirect()->route('inicio.usuario');
+            }
 
         return back()->with('error', 'Registro, correo o contraseña incorrectos.');
     }
+}
     
 
     public function logout()
