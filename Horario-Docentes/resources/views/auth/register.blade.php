@@ -1,22 +1,19 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>Registro de Usuario</title>
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
-</head>
-<body class="bg-gray-100 flex justify-center items-center h-screen">
-    <div class="bg-white p-8 rounded-lg shadow-lg w-96">
-        <h2 class="text-2xl font-bold mb-6 text-center">Registro</h2>
-        @if ($errors->any())
-            <div class="bg-red-100 text-red-700 p-3 rounded mb-4">
-                <ul class="list-disc list-inside">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+@extends('layouts.base')
+
+@section('title', 'Iniciar sesión')
+
+@section('content')
+<div class="bg-white bg-opacity-90 shadow-2xl rounded-2xl p-10 w-full max-w-md text-center transform transition hover:scale-[1.02]">
+    <img src="{{ asset('images/logo.png') }}" alt="Logo Facultad" class="mx-auto mb-6 w-24 h-24 rounded-full shadow-lg border-4 border-blue-500">
+
+    <h2 class="text-3xl font-bold text-blue-700 mb-4">Registrate</h2>
+    <p class="text-gray-500 mb-6 text-sm">Accede a tu cuenta institucional</p>
+
+    @if(session('error'))
+        <div class="bg-red-100 text-red-700 p-3 rounded mb-4 font-semibold border border-red-300">
+            {{ session('error') }}
+        </div>
+    @endif
         <form method="POST" action="{{ route('register') }}">
             @csrf
 
@@ -51,6 +48,5 @@
                 Registrarse
             </button>
         </form>
-    </div>
-</body>
-</html>
+
+@endsection

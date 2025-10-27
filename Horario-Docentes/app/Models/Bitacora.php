@@ -14,6 +14,7 @@ class Bitacora extends Model
         'accion',
         'descripcion',
         'fecha',
+        'ip', // 👈 AGREGA ESTO
     ];
 
     public function usuario()

@@ -30,7 +30,7 @@ class Kernel extends HttpKernel
 
     // 👇 Aquí agregas el tuyo
     protected $routeMiddleware = [
-        //'auth' => \App\Http\Middleware\Authenticate::class,
+        'auth' => \App\Http\Middleware\Authenticate::class,
         'isAdmin' => \App\Http\Middleware\IsAdmin::class, // ✅ <-- ESTE
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
     ];

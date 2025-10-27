@@ -9,12 +9,13 @@ use App\Http\Controllers\Admin\HorarioController;
 use App\Http\Controllers\Admin\GrupoController;
 use App\Http\Controllers\Admin\MateriaController;
 use App\Http\Controllers\Admin\AsistenciaController;
-
+use App\Http\Controllers\Admin\AulaController;
 /*
 |--------------------------------------------------------------------------
 | RUTAS DE AUTENTICACIÓN
 |--------------------------------------------------------------------------
 */
+
 
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
@@ -22,9 +23,11 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register.show');
 Route::post('/register', [AuthController::class, 'register'])->name('register');
 
-Route::get('/password/change', [AuthController::class, 'showChangePassword'])->name('password.change');
-Route::post('/password/change', [AuthController::class, 'changePassword'])->name('password.update');
+Route::get('/password/forgot', [AuthController::class, 'showForgotForm'])->name('password.request');
+Route::post('/password/forgot', [AuthController::class, 'sendResetLink'])->name('password.email');
 
+Route::get('/password/reset/{token}', [AuthController::class, 'showResetForm'])->name('password.reset');
+Route::post('/password/reset', [AuthController::class, 'resetPassword'])->name('password.update.by.email');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::get('/', function () {
@@ -51,6 +54,23 @@ Route::get('/usuario/inicio', function () {
 Route::get('/usuario/sin-definir', function () {
     return view('usuario.sindefinir');
 })->name('usuario.sindefinir')->middleware('auth');
+use App\Http\Controllers\BitacoraController;
+
+Route::get('/admin/bitacora', [BitacoraController::class, 'index'])
+    ->name('admin.bitacora')
+    ->middleware('auth');
+
+Route::prefix('admin')->middleware(['auth', 'isAdmin'])->group(function () {
+    Route::resource('materias', MateriaController::class)->names('admin.materias');
+});
+
+Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
+    Route::resource('grupos', GrupoController::class);
+});
+
+Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
+    Route::resource('aulas', AulaController::class);
+});
 // Dashboard (si lo tienes)
 //Route::get('/dashboard', function () {
 //   return view('dashboard');

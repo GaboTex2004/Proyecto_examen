@@ -8,18 +8,30 @@
     <p class="text-gray-600 mb-8">Selecciona una de las siguientes opciones:</p>
 
     <div class="grid grid-cols-2 gap-6">
-        <button class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition duration-300">
+        <a href="{{ route('admin.materias.index') }}" 
+            class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition duration-300 text-center">
             Materias
-        </button>
-        <button class="bg-green-600 hover:bg-green-700 text-white font-semibold py-3 rounded-lg transition duration-300">
+        </a>
+
+        <a href="{{ route('admin.grupos.index') }}"
+            class="bg-green-600 hover:bg-green-700 text-white font-semibold py-3 rounded-lg transition duration-300 text-center">
             Grupos
+        </a>
+
+        <a href="{{ route('admin.aulas.index') }}"
+            class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-lg transition duration-300 text-center">
+            Aulas
+        </a>
+
+        <button type="button"
+            class="bg-pink-600 hover:bg-pink-700 text-white font-semibold py-3 rounded-lg transition duration-300 w-full">
+            Docentes
         </button>
-        <button class="bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 rounded-lg transition duration-300">
-            Horarios
-        </button>
-        <button class="bg-yellow-600 hover:bg-yellow-700 text-white font-semibold py-3 rounded-lg transition duration-300">
+        
+        <a href="{{ route('admin.bitacora') }}" 
+            class="bg-yellow-600 hover:bg-yellow-700 text-white font-semibold py-3 rounded-lg transition duration-300 text-center col-span-2">
             Bitácora
-        </button>
+        </a>
     </div>
 
     <form action="{{ route('logout') }}" method="POST" class="mt-10">

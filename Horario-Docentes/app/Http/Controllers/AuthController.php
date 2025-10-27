@@ -8,7 +8,10 @@ use Illuminate\Support\Facades\Hash;
 use App\Models\Usuario;
 use App\Models\Rol;
 use App\Models\Bitacora;
-
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\ResetPasswordMail;
 class AuthController extends Controller
 {
     public function showLoginForm()
@@ -24,14 +27,7 @@ class AuthController extends Controller
     }
 
     public function register(Request $request)
-    {
-        $request->validate([
-            'registro' => 'required|integer|unique:usuarios,registro',
-            'nombre' => 'required|string|max:100',
-            'correo' => 'required|email|unique:usuarios,correo',
-            'contrasena' => 'required|min:6|confirmed',
-        ]);
-
+    {      
         Usuario::create([
             'registro' => $request->registro,
             'nombre' => $request->nombre,
@@ -39,12 +35,9 @@ class AuthController extends Controller
             'contrasena' => Hash::make($request->contrasena),
             'rol_id' => null, // por defecto
         ]);
-
-        Bitacora::create([
-            'usuario_registro' => $request->registro,
-            'accion' => 'REGISTRO',
-            'descripcion' => 'El usuario se registró por primera vez.',
-        ]);
+            
+        registrarBitacora($request,'Registrado', $request, 'Registro exitoso');
+                
             // ✅ Autenticar automáticamente después del registro
         //Auth::login();
         // ✅ Redirigir al dashboard o donde desees
@@ -53,38 +46,47 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-            $request->validate([
+        $request->validate([
             'identificador' => 'required',
             'contrasena' => 'required',
         ]);
 
-        // Intentar login por correo o por registro
+        // Buscar usuario por correo o registro
         $usuario = Usuario::where('correo', $request->identificador)
-            ->orWhere('registro', $request->identificador)
-            ->first();
+                ->orWhere('registro', $request->identificador)
+                ->first();
 
-        if ($usuario && Auth::attempt(['correo' => $usuario->correo, 'password' => $request->contrasena])) {
+        if (!$usuario) {
+            // No existe la cuenta: redirigir con mensaje (NO 404)
+            return redirect()->route('login')->with('error', 'Usuario no encontrado. Por favor regístrate.');
+        }
+        
+        $credenciales = [
+            'correo' => $usuario->correo,
+            'password' => $request->contrasena,
+        ];
 
-            // Registrar en bitácora
-            Bitacora::create([
-                'usuario_registro' => $usuario->registro,
-                'accion' => 'LOGIN',
-                'descripcion' => 'Inicio de sesión exitoso.',
-            ]);
-        // Inicia sesión manualmente
-        Auth::login($usuario);
-            // Si es administrador
-        if ($usuario->rol_id == 1) {
+        // Intentar login usando Auth::attempt (mapea a getAuthPassword() en el modelo)
+        if (Auth::attempt($credenciales)) {
+            // Registrar bitacora
+            if (function_exists('registrarBitacora')) {
+                registrarBitacora($usuario, 'Inicio Sesión', $request, 'Inicio de sesión exitoso');
+            }
+
+            // Redirigir por rol
+            if ($usuario->rol_id == 1) {
                 return redirect()->route('admin.dashboard');
             } elseif (is_null($usuario->rol_id)) {
                 return redirect()->route('usuario.sindefinir');
             } else {
-                return redirect()->route('inicio.usuario');
+                return redirect()->intended('/home');
             }
+        }
 
-        return back()->with('error', 'Registro, correo o contraseña incorrectos.');
+        // Credenciales incorrectas
+        return back()->with('error', 'Correo/Registro o contraseña incorrectos.');
     }
-}
+
     
 
     public function logout()
@@ -93,34 +95,98 @@ class AuthController extends Controller
         return redirect('/login');
     }
 
-    public function showChangePassword()
+    public function showForgotForm()
     {
-        return view('auth.change-password');
+        return view('auth.passwords.email'); // lo creamos abajo
     }
 
-    public function changePassword(Request $request)
+    // Enviar link de restablecimiento
+    public function sendResetLink(Request $request)
+    {
+        $request->validate(['correo' => 'required|email']);
+
+        $user = Usuario::where('correo', $request->correo)->first();
+
+        if (!$user) {
+            // No existe usuario con ese correo — no 404, mensaje amigable
+            return back()->with('error', 'Usuario no encontrado con ese correo.');
+        }
+
+        // Generar token seguro
+        $token = Str::random(64);
+
+        // Guardar token (hasheado) en password_resets
+        DB::table('password_resets')->updateOrInsert(
+            ['correo' => $user->correo],
+            [
+                'correo' => $user->correo,
+                'token' => Hash::make($token),
+                'created_at' => now(),
+            ]
+        );
+
+        // Enviar email con link (se incluye el token en claro en la URL)
+        $link = url('/password/reset/' . $token . '?correo=' . urlencode($user->correo));
+        Mail::to($user->correo)->send(new ResetPasswordMail($user, $link));
+
+        return back()->with('success', 'Se ha enviado un enlace para restablecer la contraseña a tu correo si existe.');
+    }
+
+    // Mostrar formulario donde el usuario coloca la nueva contraseña (llega desde email)
+    public function showResetForm($token, Request $request)
+    {
+        $correo = $request->query('correo');
+        if (!$correo) {
+            return redirect()->route('password.request')->with('error', 'Enlace inválido: falta correo.');
+        }
+        return view('auth.passwords.reset', ['token' => $token, 'correo' => $correo]);
+    }
+
+    // Procesar el restablecimiento (user no necesita estar autenticado)
+    public function resetPassword(Request $request)
     {
         $request->validate([
-            'contrasena_actual' => 'required',
+            'correo' => 'required|email',
+            'token' => 'required',
             'nueva_contrasena' => 'required|min:6|confirmed',
         ]);
 
-        $user = Auth::user();
+        $record = DB::table('password_resets')->where('correo', $request->correo)->first();
 
-        // Verificar que haya usuario autenticado
+        if (!$record) {
+            return back()->with('error', 'Token inválido o expirado. Solicita uno nuevo.');
+        }
+
+        // Verificar token (comparamos el token plano recibido con el hasheado)
+        if (!Hash::check($request->token, $record->token)) {
+            return back()->with('error', 'Token inválido. Solicita un nuevo enlace.');
+        }
+
+        // Opcional: comprobar expiración (ej. 60 minutos)
+        $created = \Carbon\Carbon::parse($record->created_at);
+        if ($created->diffInMinutes(now()) > 60) {
+            // borrar el registro
+            DB::table('password_resets')->where('correo', $request->correo)->delete();
+            return back()->with('error', 'El enlace ha expirado. Solicita uno nuevo.');
+        }
+
+        // Actualizar contraseña en tabla usuarios (campo 'contrasena')
+        $user = Usuario::where('correo', $request->correo)->first();
         if (!$user) {
-            return redirect('/login')->with('error', 'Debes iniciar sesión primero.');
+            return back()->with('error', 'Usuario no encontrado.');
         }
 
-        // Verificar contraseña actual
-        if (!Hash::check($request->contrasena_actual, $user->contrasena)) {
-            return back()->with('error', 'La contraseña actual no es correcta.');
+        $user->contrasena = Hash::make($request->nueva_contrasena);
+        $user->save();
+
+        // Eliminar token de la tabla
+        DB::table('password_resets')->where('correo', $request->correo)->delete();
+
+        // Opcional: registrar en bitácora
+        if (function_exists('registrarBitacora')) {
+            registrarBitacora($user, 'Restablecer contraseña', request()->ip() ?? 'IP desconocida', 'Restableció su contraseña por email');
         }
 
-        // Cambiar la contraseña
-        $user->password = Hash::make($request->nueva_contrasena);
-        $user->save(); // ✅ Usa save() en lugar de update()
-
-        return back()->with('success', 'Contraseña actualizada correctamente.');
+        return redirect()->route('login')->with('success', 'Contraseña restablecida correctamente. Ahora puedes iniciar sesión.');
     }
 }
