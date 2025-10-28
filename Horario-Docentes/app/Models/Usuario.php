@@ -44,4 +44,8 @@ class Usuario extends Authenticatable
     {
         return $this->belongsTo(Rol::class, 'rol_id');
     }
+    public function tienePermiso($nombrePermiso)
+    {
+        return $this->rol && $this->rol->permisos->contains('nombre', $nombrePermiso);
+    }
 }

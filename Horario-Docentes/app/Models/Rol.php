@@ -9,8 +9,8 @@ class Rol extends Model
     protected $table = 'roles';
     protected $fillable = ['nombre', 'descripcion'];
 
-    public function usuarios()
+    public function permisos()
     {
-        return $this->hasMany(Usuario::class);
+        return $this->belongsToMany(Permiso::class, 'roles_permisos', 'rol_id', 'permiso_id');
     }
 }

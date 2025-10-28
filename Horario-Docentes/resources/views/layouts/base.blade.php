@@ -26,21 +26,32 @@
                 <a href="{{ route('register') }}" class="text-gray-700 hover:text-blue-600 font-semibold">Registrarse</a>
 
                 @auth
-                    {{-- Si el usuario ha iniciado sesión --}}
-                    <span class="text-blue-700 font-semibold">
-                        👋 {{ Auth::user()->nombre }}
-                    </span>
-                    <a href="{{ route('logout') }}" class="text-red-600 hover:underline font-semibold"
-                        onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                        Cerrar sesión
-                    </a>
-                    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="hidden">
-                        @csrf
-                    </form>
-                @else
-                    {{-- Si NO ha iniciado sesión --}}
-                    <a href="{{ route('login') }}" class="text-gray-700 hover:text-blue-600 font-semibold">Iniciar sesión</a>
+                @if(Auth::user()->rol && Auth::user()->rol->nombre === 'Administrador')
+                    <div class="relative inline-block text-left">
+                        <button id="menuButton" onclick="toggleMenu()" 
+                            class="bg-blue-600 text-white font-semibold px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+                            ⚙️ Menú Admin
+                        </button>
+
+                        <div id="adminMenu" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 z-50">
+                            <a href="{{ route('admin.roles.index') }}" class="block px-4 py-2 text-gray-700 hover:bg-blue-50">Gestionar Roles</a>
+                            <a href="{{ route('admin.permisos.index') }}" class="block px-4 py-2 text-gray-700 hover:bg-blue-50">Gestionar Permisos</a>
+                        </div>
+                    </div>
+
+                    <script>
+                        function toggleMenu() {
+                            document.getElementById('adminMenu').classList.toggle('hidden');
+                        }
+                        window.onclick = function(e) {
+                            if (!e.target.matches('#menuButton')) {
+                                document.getElementById('adminMenu').classList.add('hidden');
+                            }
+                        }
+                    </script>
+                    @endif
                 @endauth
+                
             </div>
         </div>
     </nav>

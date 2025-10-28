@@ -10,6 +10,8 @@ use App\Http\Controllers\Admin\GrupoController;
 use App\Http\Controllers\Admin\MateriaController;
 use App\Http\Controllers\Admin\AsistenciaController;
 use App\Http\Controllers\Admin\AulaController;
+use App\Http\Controllers\Admin\RolController;
+use App\Http\Controllers\Admin\PermisoController;
 /*
 |--------------------------------------------------------------------------
 | RUTAS DE AUTENTICACIÓN
@@ -70,6 +72,18 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
 
 Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
     Route::resource('aulas', AulaController::class);
+});
+
+Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
+    Route::resource('horario', App\Http\Controllers\Admin\HorarioController::class);
+});
+
+Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
+    Route::resource('roles', App\Http\Controllers\Admin\RolController::class)
+    ->parameters(['roles' => 'rol']);
+}); 
+Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
+    Route::resource('permisos', App\Http\Controllers\Admin\PermisoController::class);
 });
 // Dashboard (si lo tienes)
 //Route::get('/dashboard', function () {

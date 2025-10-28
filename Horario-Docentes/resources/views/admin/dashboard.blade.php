@@ -14,12 +14,12 @@
         </a>
 
         <a href="{{ route('admin.grupos.index') }}"
-            class="bg-green-600 hover:bg-green-700 text-white font-semibold py-3 rounded-lg transition duration-300 text-center">
+            class="bg-green-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition duration-300 text-center">
             Grupos
         </a>
 
         <a href="{{ route('admin.aulas.index') }}"
-            class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-lg transition duration-300 text-center">
+            class="bg-indigo-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition duration-300 text-center">
             Aulas
         </a>
 
@@ -29,8 +29,13 @@
         </button>
         
         <a href="{{ route('admin.bitacora') }}" 
-            class="bg-yellow-600 hover:bg-yellow-700 text-white font-semibold py-3 rounded-lg transition duration-300 text-center col-span-2">
+            class="bg-yellow-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition duration-300 text-center ">
             Bitácora
+        </a>
+
+        <a href="{{ route('admin.horario.index') }}"
+            class="bg-purple-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition duration-300 text-center">
+            Horario
         </a>
     </div>
 
