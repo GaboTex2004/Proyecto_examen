@@ -36,6 +36,7 @@
                         <div id="adminMenu" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 z-50">
                             <a href="{{ route('admin.roles.index') }}" class="block px-4 py-2 text-gray-700 hover:bg-blue-50">Gestionar Roles</a>
                             <a href="{{ route('admin.permisos.index') }}" class="block px-4 py-2 text-gray-700 hover:bg-blue-50">Gestionar Permisos</a>
+                            <a href="{{ route('admin.usuarios.index') }}" class="block px-4 py-2 text-gray-700 hover:bg-blue-50">Gestionar Usuarios</a>
                         </div>
                     </div>
 

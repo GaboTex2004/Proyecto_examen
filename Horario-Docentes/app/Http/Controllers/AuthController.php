@@ -79,7 +79,7 @@ class AuthController extends Controller
             } elseif (is_null($usuario->rol_id)) {
                 return redirect()->route('usuario.sindefinir');
             } else {
-                return redirect()->intended('/home');
+                return redirect()->route('usuario.panel');
             }
         }
 

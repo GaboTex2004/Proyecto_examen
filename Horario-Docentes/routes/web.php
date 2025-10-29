@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\AsistenciaController;
 use App\Http\Controllers\Admin\AulaController;
 use App\Http\Controllers\Admin\RolController;
 use App\Http\Controllers\Admin\PermisoController;
+use Illuminate\Support\Facades\Auth;
 /*
 |--------------------------------------------------------------------------
 | RUTAS DE AUTENTICACIÓN
@@ -49,9 +50,10 @@ Route::get('/admin/dashboard', function () {
     return view('admin.dashboard');
 })->name('admin.dashboard')->middleware('auth');
 
-Route::get('/usuario/inicio', function () {
-    return view('usuario.inicio');
-})->name('inicio.usuario')->middleware('auth');
+Route::get('/usuario/definido', function () {
+    $usuario = Auth::user();
+    return view('usuario.definido', compact('usuario'));
+})->name('usuario.definido')->middleware('auth');
 
 Route::get('/usuario/sin-definir', function () {
     return view('usuario.sindefinir');
@@ -84,6 +86,38 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
 }); 
 Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
     Route::resource('permisos', App\Http\Controllers\Admin\PermisoController::class);
+});
+
+Route::prefix('admin')->middleware(['auth'])->group(function () {
+    Route::get('/usuarios', [UsuarioController::class, 'index'])->name('admin.usuarios.index');
+    Route::get('/usuarios/{usuario}/contratar', [UsuarioController::class, 'contratar'])->name('admin.usuarios.contratar');
+    Route::post('/usuarios/{usuario}/asignar-rol', [UsuarioController::class, 'asignarRol'])->name('admin.usuarios.asignarRol');
+});
+
+// Panel general
+// 🧑 Panel del usuario autenticado (docente, admin, etc.)
+Route::get('/panel', [UsuarioController::class, 'panel'])
+    ->name('usuario.panel')
+    ->middleware('auth');
+
+// 👑 Sección de administración
+Route::middleware(['auth'])->prefix('admin')->group(function () {
+
+    // 📋 Listado de todos los usuarios
+    Route::get('/usuarios', [UsuarioController::class, 'gestionarUsuario'])
+        ->name('admin.usuarios.index');
+
+    // 🧾 Formulario de contratación de un usuario
+    Route::get('/usuarios/{usuario}/contratar', [UsuarioController::class, 'contratar'])
+        ->name('admin.usuarios.contratar');
+
+    // 💼 Asignar rol a un usuario
+    Route::post('/usuarios/{usuario}/asignar', [UsuarioController::class, 'asignarRol'])
+        ->name('admin.usuarios.asignarRol');
+
+    // 🧑‍🏫 Guardar datos del docente (solo admin)
+    Route::post('/usuarios/{usuario}/docente', [UsuarioController::class, 'guardarDocenteAdmin'])
+        ->name('admin.docente.guardar');
 });
 // Dashboard (si lo tienes)
 //Route::get('/dashboard', function () {
