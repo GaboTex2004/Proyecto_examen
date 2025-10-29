@@ -22,7 +22,16 @@
 
             {{-- Enlaces de navegación --}}
             <div class="space-x-6 text-sm md:text-base">
-                <a href="{{ url('/') }}" class="text-gray-700 hover:text-blue-600 font-semibold">Inicio</a>
+                @auth
+                    <form action="{{ route('logout') }}" method="POST" class="inline">
+                        @csrf
+                        <button type="submit" class="text-gray-700 hover:text-blue-600 font-semibold">
+                            Inicio
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ url('/') }}" class="text-gray-700 hover:text-blue-600 font-semibold">Inicio</a>
+                @endauth
                 <a href="{{ route('register') }}" class="text-gray-700 hover:text-blue-600 font-semibold">Registrarse</a>
 
                 @auth

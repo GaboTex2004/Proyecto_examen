@@ -27,7 +27,20 @@ class AuthController extends Controller
     }
 
     public function register(Request $request)
-    {      
+    {
+        // ✅ Validar los campos antes de registrar
+        $request->validate([
+            'registro' => 'required|numeric|unique:usuarios,registro',
+            'nombre' => 'required|string|max:255',
+            'correo' => 'required|email|unique:usuarios,correo',
+            'contrasena' => 'required|min:6|confirmed',
+        ], [
+            'contrasena.confirmed' => 'Las contraseñas no coinciden.',
+            'correo.unique' => 'El correo ya está registrado.',
+            'registro.unique' => 'El número de registro ya existe.',
+        ]);
+
+        // ✅ Crear usuario si pasa la validación
         Usuario::create([
             'registro' => $request->registro,
             'nombre' => $request->nombre,
@@ -35,12 +48,9 @@ class AuthController extends Controller
             'contrasena' => Hash::make($request->contrasena),
             'rol_id' => null, // por defecto
         ]);
-            
-        registrarBitacora($request,'Registrado', $request, 'Registro exitoso');
-                
-            // ✅ Autenticar automáticamente después del registro
-        //Auth::login();
-        // ✅ Redirigir al dashboard o donde desees
+
+        registrarBitacora($request, 'Registrado', $request, 'Registro exitoso');
+
         return redirect('/login')->with('success', 'Cuenta creada correctamente.');
     }
 

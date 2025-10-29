@@ -10,24 +10,25 @@
     <p class="text-gray-600 mb-6">Rol: <strong>{{ $usuario->rol->nombre }}</strong></p>
 
     <div class="grid grid-cols-2 md:grid-cols-3 gap-4 justify-center">
-        {{-- Ejemplo de botones por permisos --}}
-        @if($usuario->tienePermiso('ver_materias'))
-            <a href="{{ url('/materias') }}" class="bg-blue-600 text-white p-3 rounded-xl hover:bg-blue-700 transition">📘 Ver Materias</a>
-        @endif
+        @foreach($usuario->rol->permisos as $permiso)
+            @php
+                // Asocia cada permiso con su icono, color y destino
+                $config = [
+                    'ver_materias' => ['📘', 'bg-blue-600', '/materias', 'Ver Materias'],
+                    'ver_horarios' => ['🕒', 'bg-green-600', '/horarios', 'Ver Horarios'],
+                    'ver_grupos' => ['👥', 'bg-purple-600', '/grupos', 'Ver Grupos'],
+                    'gestionar_asistencias' => ['⚙️', 'bg-red-600', '/admin/asistencias', 'Gestionar Asistencias'],
+                ];
+            @endphp
 
-        @if($usuario->tienePermiso('ver_horarios'))
-            <a href="{{ url('/horarios') }}" class="bg-green-600 text-white p-3 rounded-xl hover:bg-green-700 transition">🕒 Ver Horarios</a>
-        @endif
-
-        @if($usuario->tienePermiso('ver_asistencias'))
-            <a href="{{ url('/asistencias') }}" class="bg-yellow-600 text-white p-3 rounded-xl hover:bg-yellow-700 transition">📋 Ver Asistencias</a>
-        @endif
-
-        @if($usuario->tienePermiso('gestionar_asistencias'))
-            <a href="{{ url('/admin/asistencias') }}" class="bg-red-600 text-white p-3 rounded-xl hover:bg-red-700 transition">⚙️ Gestionar Asistencias</a>
-        @endif
-
-        {{-- Puedes seguir agregando más permisos fácilmente --}}
+            @if(isset($config[$permiso->nombre]))
+                @php [$icon, $color, $ruta, $texto] = $config[$permiso->nombre]; @endphp
+                <a href="{{ url($ruta) }}" 
+                class="{{ $color }} text-white p-3 rounded-xl hover:opacity-90 transition font-medium">
+                    {{ $icon }} {{ $texto }}
+                </a>
+            @endif
+        @endforeach
     </div>
 
     <p class="text-gray-500 mt-8">Solo ves las opciones según tus permisos asignados.</p>
